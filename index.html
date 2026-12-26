@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>beecee9jahomes | Nigeria Property & Rental Marketplace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-emerald-700 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-extrabold tracking-tight">beecee9jahomes</h1>
+        <p class="text-emerald-100 text-xs">Free Nigerian Property &amp; Rental Marketplace (₦)</p>
+      </div>
+      <div class="flex gap-2">
+        <button id="tabBrowse" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-emerald-800 shadow">Browse Homes</button>
+        <button id="tabPost" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Post Property</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-6 w-full flex-1">
+
+    <!-- Browse View -->
+    <section id="viewBrowse">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row gap-3">
+        <input id="searchInput" type="text" placeholder="Search title, area, or landmark..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <select id="stateFilter" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="">All States (36 + FCT)</option>
+        </select>
+        <select id="typeFilter" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="">All Property Types</option>
+          <option value="Self Contain">Self Contain</option>
+          <option value="1 Bedroom Flat">1 Bedroom Flat</option>
+          <option value="2 Bedroom Flat">2 Bedroom Flat</option>
+          <option value="3 Bedroom Flat">3 Bedroom Flat</option>
+          <option value="Duplex">Duplex</option>
+          <option value="Shop / Commercial">Shop / Commercial</option>
+          <option value="Land">Land</option>
+        </select>
+      </div>
+
+      <div id="statusBanner" class="hidden mb-4 p-3 rounded-lg text-sm font-medium"></div>
+      <div id="listingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <p class="text-slate-500 text-sm col-span-full text-center py-10">Loading live listings from Firebase...</p>
+      </div>
+    </section>
+
+    <!-- Post Property View -->
+    <section id="viewPost" class="hidden max-w-2xl mx-auto">
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-xl font-bold text-slate-800 mb-1">List a Property (Free)</h2>
+        <p class="text-sm text-slate-500 mb-5">Your listing goes live immediately across all devices.</p>
+
+        <form id="propertyForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Property Title *</label>
+            <input name="title" required placeholder="e.g. Neat 2 Bedroom Flat in Lekki Phase 1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">Property Type *</label>
+              <select name="property_type" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                <option value="Self Contain">Self Contain</option>
+                <option value="1 Bedroom Flat">1 Bedroom Flat</option>
+                <option value="2 Bedroom Flat">2 Bedroom Flat</option>
+                <option value="3 Bedroom Flat">3 Bedroom Flat</option>
+                <option value="Duplex">Duplex</option>
+                <option value="Shop / Commercial">Shop / Commercial</option>
+                <option value="Land">Land</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">State *</label>
+              <select name="state" id="postState" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">Area / LGA *</label>
+              <input name="area" required placeholder="e.g. Alimosho, Ikeja, Wuse II" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Annual Rent / Price (₦) *</label>
+              <input name="annual_rent" type="number" min="0" required placeholder="e.g. 1200000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">Bedrooms</label>
+              <input name="bedrooms" type="number" min="0" value="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Bathrooms</label>
+              <input name="bathrooms" type="number" min="0" value="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Photo URL (optional)</label>
+            <input name="image_url" type="url" placeholder="https://i.ibb.co/..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Description</label>
+            <textarea name="description" rows="3" placeholder="Water supply, prepaid meter, road access, parking..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">Landlord / Agent Name *</label>
+              <input name="landlord_name" required placeholder="Full name" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">WhatsApp / Phone *</label>
+              <input name="landlord_phone" required placeholder="e.g. +2348012345678" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <button type="submit" id="submitPropBtn" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-3 rounded-lg transition">
+            Publish Listing Live
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal for Application / Contact -->
+  <div id="modalOverlay" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl relative">
+      <button id="closeModal" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      <h3 id="modalTitle" class="text-lg font-bold mb-1">Apply for Property</h3>
+      <p id="modalSubtitle" class="text-xs text-slate-500 mb-4"></p>
+
+      <form id="applicationForm" class="space-y-3">
+        <input type="hidden" name="property_id" id="modalPropId" />
+        <input name="tenant_name" required placeholder="Your Full Name *" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <input name="tenant_phone" required placeholder="Your WhatsApp / Phone *" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <input name="occupation" placeholder="Occupation" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <textarea name="message" rows="2" placeholder="Optional message / preferred inspection date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-semibold py-2.5 rounded-lg text-sm">
+          Submit Inquiry
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="bg-slate-900 text-slate-400 text-center py-4 text-xs mt-10">
+    &copy; <span id="year"></span> beecee9jahomes &middot; Free Nigeria Property Marketplace
+  </footer>
+
+  <!-- Firebase v10 Modular SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // Your Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyD4yfJN4pOtJL6hAgBL-223UgaN8l3ixwE",
+      authDomain: "beecee9jahomes.firebaseapp.com",
+      projectId: "beecee9jahomes",
+      storageBucket: "beecee9jahomes.firebasestorage.app",
+      messagingSenderId: "1019892272888",
+      appId: "1:1019892272888:web:7e1223d373e9c8db13b50d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const NIGERIAN_STATES = [
+      "Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno",
+      "Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT - Abuja","Gombe",
+      "Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos",
+      "Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto",
+      "Taraba","Yobe","Zamfara"
+    ];
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const stateFilter = document.getElementById("stateFilter");
+    const postState = document.getElementById("postState");
+    NIGERIAN_STATES.forEach(st => {
+      stateFilter.insertAdjacentHTML("beforeend", `<option value="${st}">${st}</option>`);
+      postState.insertAdjacentHTML("beforeend", `<option value="${st}">${st}</option>`);
+    });
+
+    // Tab switching
+    const tabBrowse = document.getElementById("tabBrowse");
+    const tabPost = document.getElementById("tabPost");
+    const viewBrowse = document.getElementById("viewBrowse");
+    const viewPost = document.getElementById("viewPost");
+
+    function showBrowse() {
+      viewBrowse.classList.remove("hidden");
+      viewPost.classList.add("hidden");
+      tabBrowse.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-white text-emerald-800 shadow";
+      tabPost.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white";
+    }
+    function showPost() {
+      viewPost.classList.remove("hidden");
+      viewBrowse.classList.add("hidden");
+      tabPost.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-white text-emerald-800 shadow";
+      tabBrowse.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white";
+    }
+    tabBrowse.addEventListener("click", showBrowse);
+    tabPost.addEventListener("click", showPost);
+
+    // Banner helper
+    const statusBanner = document.getElementById("statusBanner");
+    function showBanner(msg, isError = false) {
+      statusBanner.textContent = msg;
+      statusBanner.className = `mb-4 p-3 rounded-lg text-sm font-medium ${isError ? "bg-red-100 text-red-800" : "bg-emerald-100 text-emerald-800"}`;
+      setTimeout(() => statusBanner.classList.add("hidden"), 5000);
+    }
+
+    // Live Firestore listener
+    let allListings = [];
+    const listingsGrid = document.getElementById("listingsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const typeFilter = document.getElementById("typeFilter");
+
+    function formatNaira(n) {
+      return "₦" + Number(n || 0).toLocaleString("en-NG");
+    }
+
+    function renderListings() {
+      const term = searchInput.value.trim().toLowerCase();
+      const st = stateFilter.value;
+      const tp = typeFilter.value;
+
+      const filtered = allListings.filter(item => {
+        const matchesState = !st || item.state === st;
+        const matchesType = !tp || item.property_type === tp;
+        const matchesSearch = !term ||
+          (item.title || "").toLowerCase().includes(term) ||
+          (item.area || "").toLowerCase().includes(term) ||
+          (item.description || "").toLowerCase().includes(term);
+        return matchesState && matchesType && matchesSearch;
+      });
+
+      if (!filtered.length) {
+        listingsGrid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-xl border border-slate-200">
+          <p class="text-slate-600 font-medium">No listings found yet.</p>
+          <p class="text-slate-400 text-sm mt-1">Tap "Post Property" to add the first home!</p>
+        </div>`;
+        return;
+      }
+
+      listingsGrid.innerHTML = filtered.map(item => {
+        const img = item.image_url || "https://via.placeholder.com/600x380?text=beecee9jahomes";
+        const phoneDigits = (item.landlord_phone || "").replace(/\D/g, "");
+        return `
+          <article class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+            <img src="${img}" alt="${item.title || "Property"}" class="w-full h-44 object-cover bg-slate-200" onerror="this.src='https://via.placeholder.com/600x380?text=beecee9jahomes'" />
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">${item.property_type || "Property"}</span>
+                <span class="text-xs text-slate-500">${item.state || ""}</span>
+              </div>
+              <h3 class="font-bold text-slate-900 line-clamp-1">${item.title || "Untitled Listing"}</h3>
+              <p class="text-xs text-slate-500 mb-2">${item.area || ""}</p>
+              <p class="text-lg font-extrabold text-emerald-700 mb-2">${formatNaira(item.annual_rent)} <span class="text-xs font-normal text-slate-500">/ yr</span></p>
+              <p class="text-xs text-slate-600 mb-3">${item.bedrooms ?? 0} bed &middot; ${item.bathrooms ?? 0} bath</p>
+              <p class="text-xs text-slate-600 line-clamp-2 mb-4 flex-1">${item.description || ""}</p>
+              <div class="flex gap-2 mt-auto">
+                <button data-apply-id="${item.id}" data-apply-title="${(item.title || "").replace(/"/g, '&quot;')}" class="apply-btn flex-1 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold py-2 rounded-lg">Apply / Inquire</button>
+                ${phoneDigits ? `<a href="https://wa.me/${phoneDigits}" target="_blank" class="px-3 py-2 bg-green-600 hover:bg-green-500 text-white text-xs font-semibold rounded-lg">WhatsApp</a>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".apply-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("modalPropId").value = btn.dataset.applyId;
+          document.getElementById("modalTitle").textContent = "Inquire About Listing";
+          document.getElementById("modalSubtitle").textContent = btn.dataset.applyTitle;
+          document.getElementById("modalOverlay").classList.remove("hidden");
+        });
+      });
+    }
+
+    searchInput.addEventListener("input", renderListings);
+    stateFilter.addEventListener("change", renderListings);
+    typeFilter.addEventListener("change", renderListings);
+
+    const q = query(collection(db, "properties"), orderBy("created_at", "desc"));
+    onSnapshot(q, (snapshot) => {
+      allListings = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      renderListings();
+    }, (err) => {
+      listingsGrid.innerHTML = `<p class="text-red-600 text-sm col-span-full text-center py-8">Error loading listings: ${err.message}</p>`;
+    });
+
+    // Submit new property
+    const propertyForm = document.getElementById("propertyForm");
+    const submitPropBtn = document.getElementById("submitPropBtn");
+    propertyForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitPropBtn.disabled = true;
+      submitPropBtn.textContent = "Publishing...";
+      try {
+        const fd = new FormData(propertyForm);
+        await addDoc(collection(db, "properties"), {
+          title: fd.get("title"),
+          property_type: fd.get("property_type"),
+          state: fd.get("state"),
+          area: fd.get("area"),
+          annual_rent: Number(fd.get("annual_rent")),
+          bedrooms: Number(fd.get("bedrooms") || 0),
+          bathrooms: Number(fd.get("bathrooms") || 0),
+          image_url: fd.get("image_url") || "",
+          description: fd.get("description") || "",
+          landlord_name: fd.get("landlord_name"),
+          landlord_phone: fd.get("landlord_phone"),
+          status: "Available",
+          created_at: serverTimestamp()
+        });
+        propertyForm.reset();
+        showBrowse();
+        showBanner("Listing published live to Firebase!");
+      } catch (err) {
+        alert("Could not publish listing: " + err.message);
+      } finally {
+        submitPropBtn.disabled = false;
+        submitPropBtn.textContent = "Publish Listing Live";
+      }
+    });
+
+    // Modal & Application submission
+    const modalOverlay = document.getElementById("modalOverlay");
+    document.getElementById("closeModal").addEventListener("click", () => modalOverlay.classList.add("hidden"));
+    document.getElementById("applicationForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        await addDoc(collection(db, "applications"), {
+          property_id: fd.get("property_id"),
+          tenant_name: fd.get("tenant_name"),
+          tenant_phone: fd.get("tenant_phone"),
+          occupation: fd.get("occupation") || "",
+          message: fd.get("message") || "",
+          status: "Pending",
+          created_at: serverTimestamp()
+        });
+        e.target.reset();
+        modalOverlay.classList.add("hidden");
+        showBanner("Your inquiry has been submitted!");
+      } catch (err) {
+        alert("Error submitting inquiry: " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>
