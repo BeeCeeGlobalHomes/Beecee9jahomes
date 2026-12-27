@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -106,9 +107,18 @@
             </div>
           </div>
 
+          <!-- Direct Cloudinary Photo & Video Upload -->
           <div>
-            <label class="block text-sm font-medium mb-1">Photo URL (optional)</label>
-            <input name="image_url" type="url" placeholder="https://i.ibb.co/..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label class="block text-sm font-medium mb-1">Upload Property Photos or Video (optional)</label>
+            <input 
+              id="mediaUpload" 
+              type="file" 
+              accept="image/*,video/*" 
+              multiple 
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-700 file:text-white hover:file:bg-emerald-600" 
+            />
+            <p id="uploadStatus" class="text-xs text-slate-500 mt-1.5"></p>
+            <div id="mediaPreview" class="flex flex-wrap gap-2 mt-2"></div>
           </div>
 
           <div>
@@ -176,6 +186,10 @@
       appId: "1:1019892272888:web:7e1223d373e9c8db13b50d"
     };
 
+    // Your Cloudinary Configuration
+    const CLOUD_NAME = "yd6l0ks8";
+    const UPLOAD_PRESET = "beecee_uploads";
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
@@ -225,6 +239,68 @@
       setTimeout(() => statusBanner.classList.add("hidden"), 5000);
     }
 
+    // Cloudinary Upload Handler
+    let uploadedMediaUrls = [];
+    const mediaUpload = document.getElementById("mediaUpload");
+    const uploadStatus = document.getElementById("uploadStatus");
+    const mediaPreview = document.getElementById("mediaPreview");
+
+    mediaUpload.addEventListener("change", async (event) => {
+      const files = event.target.files;
+      if (!files.length) return;
+
+      uploadStatus.textContent = `Uploading ${files.length} file(s)... please wait.`;
+      uploadStatus.className = "text-xs text-amber-600 mt-1.5 font-medium";
+
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("upload_preset", UPLOAD_PRESET);
+
+        const isVideo = file.type.startsWith("video/");
+        const resourceType = isVideo ? "video" : "image";
+        const uploadUrl = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resourceType}/upload`;
+
+        try {
+          const response = await fetch(uploadUrl, {
+            method: "POST",
+            body: formData
+          });
+          const data = await response.json();
+
+          if (data.secure_url) {
+            uploadedMediaUrls.push(data.secure_url);
+
+            if (isVideo) {
+              const vid = document.createElement("video");
+              vid.src = data.secure_url;
+              vid.controls = true;
+              vid.className = "w-32 h-20 rounded-lg object-cover border border-slate-200";
+              mediaPreview.appendChild(vid);
+            } else {
+              const img = document.createElement("img");
+              img.src = data.secure_url;
+              img.className = "w-20 h-20 rounded-lg object-cover border border-slate-200";
+              mediaPreview.appendChild(img);
+            }
+          } else {
+            console.error("Cloudinary error:", data);
+            uploadStatus.textContent = "Upload failed for a file. Please try again.";
+            uploadStatus.className = "text-xs text-red-600 mt-1.5 font-medium";
+          }
+        } catch (err) {
+          console.error("Network error:", err);
+          uploadStatus.textContent = "Network error while uploading.";
+          uploadStatus.className = "text-xs text-red-600 mt-1.5 font-medium";
+        }
+      }
+
+      if (uploadedMediaUrls.length) {
+        uploadStatus.textContent = `Uploaded! ${uploadedMediaUrls.length} file(s) ready to publish.`;
+        uploadStatus.className = "text-xs text-emerald-700 mt-1.5 font-medium";
+      }
+    });
+
     // Live Firestore listener
     let allListings = [];
     const listingsGrid = document.getElementById("listingsGrid");
@@ -233,6 +309,10 @@
 
     function formatNaira(n) {
       return "₦" + Number(n || 0).toLocaleString("en-NG");
+    }
+
+    function isVideoUrl(url = "") {
+      return /\.(mp4|webm|mov|ogg)(\?|$)/i.test(url) || url.includes("/video/upload/");
     }
 
     function renderListings() {
@@ -259,11 +339,15 @@
       }
 
       listingsGrid.innerHTML = filtered.map(item => {
-        const img = item.image_url || "https://via.placeholder.com/600x380?text=beecee9jahomes";
+        const media = item.image_url || (item.media_urls && item.media_urls[0]) || "https://via.placeholder.com/600x380?text=beecee9jahomes";
         const phoneDigits = (item.landlord_phone || "").replace(/\D/g, "");
+        const mediaHtml = isVideoUrl(media)
+          ? `<video src="${media}" controls class="w-full h-44 object-cover bg-slate-900"></video>`
+          : `<img src="${media}" alt="${item.title || "Property"}" class="w-full h-44 object-cover bg-slate-200" onerror="this.src='https://via.placeholder.com/600x380?text=beecee9jahomes'" />`;
+
         return `
           <article class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-            <img src="${img}" alt="${item.title || "Property"}" class="w-full h-44 object-cover bg-slate-200" onerror="this.src='https://via.placeholder.com/600x380?text=beecee9jahomes'" />
+            ${mediaHtml}
             <div class="p-4 flex-1 flex flex-col">
               <div class="flex items-center justify-between gap-2 mb-1">
                 <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">${item.property_type || "Property"}</span>
@@ -322,7 +406,8 @@
           annual_rent: Number(fd.get("annual_rent")),
           bedrooms: Number(fd.get("bedrooms") || 0),
           bathrooms: Number(fd.get("bathrooms") || 0),
-          image_url: fd.get("image_url") || "",
+          image_url: uploadedMediaUrls[0] || "",
+          media_urls: uploadedMediaUrls,
           description: fd.get("description") || "",
           landlord_name: fd.get("landlord_name"),
           landlord_phone: fd.get("landlord_phone"),
@@ -330,6 +415,9 @@
           created_at: serverTimestamp()
         });
         propertyForm.reset();
+        uploadedMediaUrls = [];
+        mediaPreview.innerHTML = "";
+        uploadStatus.textContent = "";
         showBrowse();
         showBanner("Listing published live to Firebase!");
       } catch (err) {
