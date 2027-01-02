@@ -187,7 +187,7 @@
     };
 
     // Your Cloudinary Configuration
-    const CLOUD_NAME = "yd6l0ks8";
+    const CLOUD_NAME = "yd6i0ks8";
     const UPLOAD_PRESET = "beecee_uploads";
 
     const app = initializeApp(firebaseConfig);
@@ -258,7 +258,7 @@
         formData.append("upload_preset", UPLOAD_PRESET);
 
         const isVideo = file.type.startsWith("video/");
-        const resourceType = isVideo ? "video" : "image";
+        const resourceType = "auto";
         const uploadUrl = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resourceType}/upload`;
 
         try {
